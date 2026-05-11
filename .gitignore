@@ -1,0 +1,12 @@
+node_modules
+out
+dist
+release
+.DS_Store
+*.log
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+node_modules/
+out/
+tmp/

@@ -1,0 +1,77 @@
+{
+  "name": "glasswave",
+  "version": "0.1.0",
+  "description": "A privacy-first glassmorphism desktop music player for local libraries.",
+  "author": "GlassWave",
+  "license": "MIT",
+  "type": "module",
+  "main": "out/main/main.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && electron-vite build",
+    "dist": "npm run build && electron-builder",
+    "dist:mac": "npm run build && electron-builder --mac dmg",
+    "dist:win": "npm run build && electron-builder --win nsis",
+    "format": "prettier --write .",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.0",
+    "better-sqlite3": "^12.9.0",
+    "chokidar": "^5.0.0",
+    "clsx": "^2.1.1",
+    "fast-glob": "^3.3.3",
+    "framer-motion": "^12.38.0",
+    "lucide-react": "^1.14.0",
+    "music-metadata": "^11.12.3",
+    "nanoid": "^5.1.11",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "zod": "^4.4.3",
+    "zustand": "^5.0.13"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^25.6.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "electron": "^41.5.1",
+    "electron-builder": "^26.8.1",
+    "electron-vite": "^3.1.0",
+    "prettier": "^3.8.3",
+    "tailwindcss": "^4.3.0",
+    "typescript": "^6.0.3",
+    "vite": "^6.4.2"
+  },
+  "build": {
+    "appId": "dev.glasswave.app",
+    "productName": "GlassWave",
+    "directories": {
+      "output": "release",
+      "buildResources": "resources"
+    },
+    "files": [
+      "out/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**/*"
+    ],
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.music"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

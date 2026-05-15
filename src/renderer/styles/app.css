@@ -359,16 +359,10 @@ button:disabled {
   box-shadow: 0 0 10px #5eff93;
 }
 
-.window-cluster {
+.room-header-tools {
   display: flex;
   align-items: center;
-  gap: 22px;
-  color: rgba(245, 253, 255, 0.92);
-}
-
-.window-cluster button {
-  display: grid;
-  place-items: center;
+  gap: 12px;
   color: rgba(245, 253, 255, 0.92);
 }
 
@@ -1625,7 +1619,7 @@ input[type='range'] {
     flex-direction: column;
   }
 
-  .window-cluster {
+  .room-header-tools {
     justify-content: space-between;
     gap: 12px;
   }

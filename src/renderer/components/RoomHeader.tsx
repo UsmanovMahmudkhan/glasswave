@@ -1,4 +1,4 @@
-import { AudioWaveform, Maximize2, Minus, Sun, X } from 'lucide-react';
+import { AudioWaveform, Sun } from 'lucide-react';
 import type { LibraryStats } from '../../shared/types';
 
 const formatDuration = (seconds: number): string => {
@@ -21,20 +21,11 @@ export const RoomHeader = ({ stats }: { stats: LibraryStats }) => (
         </p>
       </div>
     </div>
-    <div className="window-cluster" aria-label="Window controls">
+    <div className="room-header-tools" aria-label="Room display controls">
       <div className="window-mode-toggle">
         <AudioWaveform size={17} />
         <Sun size={17} />
       </div>
-      <button type="button" title="Minimize" onClick={() => void window.glasswave.window.minimize()}>
-        <Minus size={18} />
-      </button>
-      <button type="button" title="Maximize" onClick={() => void window.glasswave.window.toggleMaximize()}>
-        <Maximize2 size={15} />
-      </button>
-      <button type="button" title="Close" onClick={() => void window.glasswave.window.close()}>
-        <X size={18} />
-      </button>
     </div>
   </header>
 );

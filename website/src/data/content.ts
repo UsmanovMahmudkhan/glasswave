@@ -18,6 +18,11 @@ export const downloadLinks = {
   macos: 'https://github.com/UsmanovMahmudkhan/glasswave/releases/download/v0.1.0/product-macos-arm64.dmg',
 };
 
+export const downloadNotes = {
+  windows: 'Unsigned preview build. If SmartScreen appears, choose More info -> Run anyway.',
+  macos: 'Unsigned preview build. If macOS blocks launch, right-click GlassWave and choose Open.',
+};
+
 export const navItems = [
   { label: 'Story', href: '#story' },
   { label: 'Features', href: '#features' },

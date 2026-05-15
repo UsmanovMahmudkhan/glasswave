@@ -49,7 +49,7 @@ export default function MagneticButton({
       className={`group inline-flex min-h-14 items-center justify-center gap-3 rounded-full border px-6 text-sm font-semibold transition duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200 sm:px-7 ${classes}`}
     >
       <Icon className="h-5 w-5 transition duration-300 group-hover:scale-110" strokeWidth={1.8} />
-      <span>{children}</span>
+      <span className="whitespace-nowrap">{children}</span>
     </motion.a>
   );
 }

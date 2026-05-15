@@ -56,7 +56,6 @@ const createWindow = (): void => {
     title: 'GlassWave',
     backgroundColor: '#071417',
     vibrancy: process.platform === 'darwin' ? 'under-window' : undefined,
-    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     webPreferences: {
       preload: join(__dirname, '../preload/preload.mjs'),
       contextIsolation: true,

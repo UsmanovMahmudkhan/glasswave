@@ -1,8 +1,6 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Apple, MonitorDown } from 'lucide-react';
 import heroLayer from '../assets/hero.png';
-import { downloadLinks } from '../data/content';
-import MagneticButton from './MagneticButton';
+import DownloadChoices from './DownloadChoices';
 import ProductInterface from './ProductInterface';
 
 export default function HeroSection() {
@@ -51,14 +49,9 @@ export default function HeroSection() {
             initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.85, delay: 0.62, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-8 flex flex-col gap-4 sm:flex-row"
+            className="mt-8"
           >
-            <MagneticButton href={downloadLinks.windows} icon={MonitorDown}>
-              Download for Windows
-            </MagneticButton>
-            <MagneticButton href={downloadLinks.macos} icon={Apple} variant="secondary">
-              Download for macOS
-            </MagneticButton>
+            <DownloadChoices />
           </motion.div>
         </motion.div>
 

@@ -1,6 +1,4 @@
-import { Apple, MonitorDown } from 'lucide-react';
-import { downloadLinks } from '../data/content';
-import MagneticButton from './MagneticButton';
+import DownloadChoices from './DownloadChoices';
 import { Reveal } from './Reveal';
 
 export default function DownloadSection() {
@@ -17,13 +15,8 @@ export default function DownloadSection() {
           </p>
         </Reveal>
 
-        <Reveal delay={0.12} className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
-          <MagneticButton href={downloadLinks.windows} icon={MonitorDown}>
-            Download for Windows
-          </MagneticButton>
-          <MagneticButton href={downloadLinks.macos} icon={Apple} variant="secondary">
-            Download for macOS
-          </MagneticButton>
+        <Reveal delay={0.12} className="mt-10">
+          <DownloadChoices align="center" />
         </Reveal>
       </div>
     </section>

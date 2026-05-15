@@ -54,7 +54,7 @@ export default function Navigation() {
             download
             className="rounded-full border border-white/12 px-4 py-2 text-sm font-medium text-white/74 transition hover:border-cyan-200/35 hover:text-white"
           >
-            macOS
+            macOS Preview
           </a>
           <a
             href={downloadLinks.windows}
@@ -112,7 +112,7 @@ export default function Navigation() {
                 onClick={closeMenu}
                 className="rounded-full border border-white/14 px-5 py-3 text-center text-sm font-semibold text-white"
               >
-                Download for macOS
+                Download macOS Preview
               </a>
             </div>
           </motion.div>

@@ -4,12 +4,13 @@ export class AmbientMixer {
   private source: AudioBufferSourceNode | null = null;
   private gain: GainNode | null = null;
   private sound: AmbientSound | null = null;
+  private ownContext: AudioContext | null = null;
 
   constructor(private readonly getContext: () => AudioContext | null) {}
 
   start(sound: AmbientSound, volume: number): void {
-    const context = this.getContext();
-    if (!context) return;
+    const context = this.getContext() ?? (this.ownContext ??= new AudioContext());
+    void context.resume();
     this.stop();
     this.sound = sound;
     this.gain = context.createGain();

@@ -4,6 +4,7 @@ import type {
   GlassWaveApi,
   LibraryFilters,
   MiniPlayerMode,
+  SaveFocusSessionInput,
   SaveLyricsInput,
   SavePlaylistInput,
   SaveThemeInput,
@@ -19,6 +20,7 @@ const api: GlassWaveApi = {
     chooseAndScanFolder: () => invoke('library:choose-and-scan-folder'),
     scanFolder: (folderPath: string) => invoke('library:scan-folder', { folderPath }),
     listSongs: (filters?: LibraryFilters) => invoke('library:list-songs', filters ?? {}),
+    getStats: () => invoke('library:get-stats'),
     getSong: (songId: SongId) => invoke('library:get-song', { songId }),
     toggleFavorite: (songId: SongId) => invoke('library:toggle-favorite', { songId }),
     markPlayed: (songId: SongId) => invoke('library:mark-played', { songId })
@@ -28,7 +30,9 @@ const api: GlassWaveApi = {
   },
   playlists: {
     list: () => invoke('playlists:list'),
-    save: (playlist: SavePlaylistInput) => invoke('playlists:save', playlist)
+    get: (playlistId: string) => invoke('playlists:get', { playlistId }),
+    save: (playlist: SavePlaylistInput) => invoke('playlists:save', playlist),
+    remove: (playlistId: string) => invoke('playlists:remove', { playlistId })
   },
   themes: {
     list: () => invoke('themes:list'),
@@ -43,6 +47,10 @@ const api: GlassWaveApi = {
   settings: {
     get: () => invoke('settings:get'),
     update: (settings: Partial<AppSettings>) => invoke('settings:update', settings)
+  },
+  focus: {
+    list: () => invoke('focus:list'),
+    save: (session: SaveFocusSessionInput) => invoke('focus:save', session)
   },
   window: {
     setMiniPlayer: (mode: MiniPlayerMode) => invoke('window:set-mini-player', { mode }),

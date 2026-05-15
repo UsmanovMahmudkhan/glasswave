@@ -1,6 +1,7 @@
 import { CloudRain, Moon, Orbit, Radio, Target, Volume2, Waves, Zap } from 'lucide-react';
 import { moodProfiles } from '../../shared/moods';
 import type { MoodId } from '../../shared/types';
+import { visualizerLabels } from '../engine/AudioEngine';
 
 const iconMap = {
   chill: Waves,
@@ -23,7 +24,9 @@ export const MoodRoomPanel = ({
   onMood: (mood: MoodId) => void;
   volume: number;
   onVolume: (volume: number) => void;
-}) => (
+}) => {
+  const activeMood = moodProfiles.find((mood) => mood.id === activeMoodId) ?? moodProfiles[0];
+  return (
   <section className="mood-panel glass-panel">
     <div className="mood-grid-wrap">
       <h3>Mood Room</h3>
@@ -47,12 +50,12 @@ export const MoodRoomPanel = ({
     <div className="ambience-module">
       <div>
         <p>Room Ambience</p>
-        <strong>Ocean Drift</strong>
+        <strong>{activeMood.ambientSound ? activeMood.ambientSound.replace('-', ' ') : 'Off'}</strong>
       </div>
       <Waves size={28} className="text-[var(--cyan)]" />
       <div>
         <p>Visualizer</p>
-        <strong>Orbit + Wave</strong>
+        <strong>{visualizerLabels[activeMood.visualizerType]}</strong>
       </div>
       <div className="ambience-volume">
         <Volume2 size={18} />
@@ -69,4 +72,5 @@ export const MoodRoomPanel = ({
       </div>
     </div>
   </section>
-);
+  );
+};

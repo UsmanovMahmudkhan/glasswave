@@ -37,8 +37,8 @@ export const MiniPlayerCard = ({
       <div className="mini-player-top">
         <img src={cover} alt="" className="mini-cover" />
         <div className="min-w-0">
-          <p className="truncate font-semibold">{song?.title ?? 'Across the Room'}</p>
-          <p className="truncate text-sm text-white/58">{song?.artist ?? 'ODESZA'}</p>
+          <p className="truncate font-semibold">{song?.title ?? 'No track selected'}</p>
+          <p className="truncate text-sm text-white/58">{song?.artist ?? 'Scan your local library'}</p>
         </div>
         <button type="button" className="mini-expand" title="Expand full player" onClick={onExpand}>
           <ChevronDown size={17} />
@@ -56,17 +56,17 @@ export const MiniPlayerCard = ({
         </button>
       </div>
       <div className="mini-progress-row">
-        <span>{format(time || 138)}</span>
+        <span>{format(playable ? time : 0)}</span>
         <input
           type="range"
           min={0}
-          max={duration || 283}
-          value={Math.min(time || 138, duration || 283)}
+          max={duration || 0}
+          value={Math.min(playable ? time : 0, duration || 0)}
           onChange={(event) => onSeek(Number(event.currentTarget.value))}
           aria-label="Mini player progress"
           disabled={!playable}
         />
-        <span>{format(duration || 283)}</span>
+        <span>{format(playable ? duration : 0)}</span>
       </div>
     </aside>
   );

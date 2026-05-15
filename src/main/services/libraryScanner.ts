@@ -1,5 +1,6 @@
 import fg from 'fast-glob';
 import { parseFile } from 'music-metadata';
+import { stat } from 'node:fs/promises';
 import { extname } from 'node:path';
 import type { ScanResult } from '../../shared/types';
 import { upsertSong, updateSettings, getSettings } from './database';
@@ -30,12 +31,16 @@ export const scanFolder = async (folderPath: string): Promise<ScanResult> => {
   for (const filePath of files) {
     try {
       const metadata = await parseFile(filePath, { duration: true });
+      const fileStat = await stat(filePath);
       const common = metadata.common;
+      const extension = extname(filePath).replace('.', '').toUpperCase();
       upsertSong({
         title: common.title?.trim() || titleFromPath(filePath),
         artist: common.artist?.trim() || common.albumartist?.trim() || 'Unknown Artist',
         album: common.album?.trim() || 'Unknown Album',
         duration: metadata.format.duration ?? 0,
+        fileSize: fileStat.size,
+        fileFormat: metadata.format.container?.toUpperCase() || extension || 'AUDIO',
         filePath,
         folderPath,
         coverDataUrl: pictureToDataUrl(common.picture?.[0]),

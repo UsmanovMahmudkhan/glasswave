@@ -6,9 +6,13 @@ import { nanoid } from 'nanoid';
 import { moodProfiles } from '../../shared/moods';
 import type {
   AppSettings,
+  FocusSession,
   LibraryFilters,
+  LibraryStats,
   LyricsRecord,
   Playlist,
+  PlaylistDetails,
+  SaveFocusSessionInput,
   SaveLyricsInput,
   SavePlaylistInput,
   SaveThemeInput,
@@ -60,6 +64,8 @@ const migrate = (database: Database.Database): void => {
       artist_id TEXT,
       album_id TEXT,
       duration REAL NOT NULL DEFAULT 0,
+      file_size INTEGER NOT NULL DEFAULT 0,
+      file_format TEXT NOT NULL DEFAULT '',
       file_path TEXT NOT NULL UNIQUE,
       folder_path TEXT NOT NULL,
       cover_data_url TEXT,
@@ -159,6 +165,19 @@ const migrate = (database: Database.Database): void => {
     CREATE INDEX IF NOT EXISTS idx_songs_file_path ON songs(file_path);
     CREATE INDEX IF NOT EXISTS idx_recently_played_song ON recently_played(song_id, played_at);
   `);
+
+  const columns = new Set(
+    database
+      .prepare('PRAGMA table_info(songs)')
+      .all()
+      .map((column) => String((column as Record<string, unknown>).name))
+  );
+  if (!columns.has('file_size')) {
+    database.exec('ALTER TABLE songs ADD COLUMN file_size INTEGER NOT NULL DEFAULT 0');
+  }
+  if (!columns.has('file_format')) {
+    database.exec("ALTER TABLE songs ADD COLUMN file_format TEXT NOT NULL DEFAULT ''");
+  }
 };
 
 const seedDefaults = (database: Database.Database): void => {
@@ -222,6 +241,8 @@ const mapSong = (row: Record<string, unknown>): Song => ({
   artist: String(row.artist ?? 'Unknown Artist'),
   album: String(row.album ?? 'Unknown Album'),
   duration: Number(row.duration ?? 0),
+  fileSize: Number(row.file_size ?? 0),
+  fileFormat: String(row.file_format ?? ''),
   filePath: String(row.file_path),
   folderPath: String(row.folder_path),
   coverDataUrl: row.cover_data_url ? String(row.cover_data_url) : undefined,
@@ -240,6 +261,8 @@ export const upsertSong = (song: {
   artist: string;
   album: string;
   duration: number;
+  fileSize: number;
+  fileFormat: string;
   filePath: string;
   folderPath: string;
   coverDataUrl?: string;
@@ -258,10 +281,10 @@ export const upsertSong = (song: {
   database
     .prepare(
       `INSERT INTO songs (
-        id, title, artist_id, album_id, duration, file_path, folder_path, cover_data_url,
+        id, title, artist_id, album_id, duration, file_size, file_format, file_path, folder_path, cover_data_url,
         track_no, year, created_at, updated_at
       ) VALUES (
-        @id, @title, @artistId, @albumId, @duration, @filePath, @folderPath, @coverDataUrl,
+        @id, @title, @artistId, @albumId, @duration, @fileSize, @fileFormat, @filePath, @folderPath, @coverDataUrl,
         @trackNo, @year, @createdAt, @updatedAt
       )
       ON CONFLICT(file_path) DO UPDATE SET
@@ -269,6 +292,8 @@ export const upsertSong = (song: {
         artist_id = excluded.artist_id,
         album_id = excluded.album_id,
         duration = excluded.duration,
+        file_size = excluded.file_size,
+        file_format = excluded.file_format,
         cover_data_url = excluded.cover_data_url,
         track_no = excluded.track_no,
         year = excluded.year,
@@ -280,6 +305,8 @@ export const upsertSong = (song: {
       artistId,
       albumId,
       duration: song.duration,
+      fileSize: song.fileSize,
+      fileFormat: song.fileFormat,
       filePath: song.filePath,
       folderPath: song.folderPath,
       coverDataUrl: song.coverDataUrl ?? null,
@@ -356,6 +383,27 @@ export const listSongs = (filters: LibraryFilters = {}): Song[] => {
   return database.prepare(sql).all(params).map((row) => mapSong(row as Record<string, unknown>));
 };
 
+export const getLibraryStats = (): LibraryStats => {
+  const row = getDb()
+    .prepare(
+      `SELECT
+        COUNT(*) AS song_count,
+        COALESCE(SUM(favorite), 0) AS favorite_count,
+        COUNT(DISTINCT folder_path) AS folder_count,
+        COALESCE(SUM(file_size), 0) AS total_bytes,
+        COALESCE(SUM(duration), 0) AS total_duration
+       FROM songs`
+    )
+    .get() as Record<string, unknown>;
+  return {
+    songCount: Number(row.song_count ?? 0),
+    favoriteCount: Number(row.favorite_count ?? 0),
+    folderCount: Number(row.folder_count ?? 0),
+    totalBytes: Number(row.total_bytes ?? 0),
+    totalDuration: Number(row.total_duration ?? 0)
+  };
+};
+
 export const getSong = (songId: SongId): Song | null => {
   const row = getDb()
     .prepare(
@@ -407,6 +455,24 @@ export const listPlaylists = (): Playlist[] =>
       updatedAt: String((row as Record<string, unknown>).updated_at)
     }));
 
+export const getPlaylist = (playlistId: string): PlaylistDetails | null => {
+  const playlist = listPlaylists().find((item) => item.id === playlistId);
+  if (!playlist) return null;
+  const songs = getDb()
+    .prepare(
+      `SELECT songs.*, artists.name AS artist, albums.title AS album
+       FROM playlist_songs
+       INNER JOIN songs ON songs.id = playlist_songs.song_id
+       LEFT JOIN artists ON songs.artist_id = artists.id
+       LEFT JOIN albums ON songs.album_id = albums.id
+       WHERE playlist_songs.playlist_id = ?
+       ORDER BY playlist_songs.position ASC`
+    )
+    .all(playlistId)
+    .map((row) => mapSong(row as Record<string, unknown>));
+  return { ...playlist, songs };
+};
+
 export const savePlaylist = (input: SavePlaylistInput): Playlist => {
   const database = getDb();
   const id = input.id ?? nanoid();
@@ -422,8 +488,12 @@ export const savePlaylist = (input: SavePlaylistInput): Playlist => {
   const insert = database.prepare(
     'INSERT INTO playlist_songs (playlist_id, song_id, position, added_at) VALUES (?, ?, ?, ?)'
   );
-  input.songIds.forEach((songId, index) => insert.run(id, songId, index, timestamp));
+  [...new Set(input.songIds)].forEach((songId, index) => insert.run(id, songId, index, timestamp));
   return listPlaylists().find((playlist) => playlist.id === id)!;
+};
+
+export const removePlaylist = (playlistId: string): void => {
+  getDb().prepare('DELETE FROM playlists WHERE id = ?').run(playlistId);
 };
 
 export const getLyrics = (songId: SongId): LyricsRecord | null => {
@@ -541,4 +611,40 @@ export const updateSettings = (settings: Partial<AppSettings>): AppSettings => {
   const insert = database.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)');
   for (const [key, value] of Object.entries(settings)) insert.run(key, JSON.stringify(value));
   return getSettings();
+};
+
+const mapFocusSession = (row: Record<string, unknown>): FocusSession => ({
+  id: String(row.id),
+  startedAt: String(row.started_at),
+  endedAt: row.ended_at ? String(row.ended_at) : undefined,
+  plannedMinutes: Number(row.planned_minutes),
+  completedMinutes: Number(row.completed_minutes ?? 0),
+  mode: row.mode as FocusSession['mode'],
+  breakFadeEnabled: Number(row.break_fade_enabled) === 1
+});
+
+export const listFocusSessions = (): FocusSession[] =>
+  getDb()
+    .prepare('SELECT * FROM focus_sessions ORDER BY started_at DESC LIMIT 20')
+    .all()
+    .map((row) => mapFocusSession(row as Record<string, unknown>));
+
+export const saveFocusSession = (input: SaveFocusSessionInput): FocusSession => {
+  const id = nanoid();
+  getDb()
+    .prepare(
+      `INSERT INTO focus_sessions (
+        id, started_at, ended_at, planned_minutes, completed_minutes, mode, break_fade_enabled
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      id,
+      input.startedAt,
+      input.endedAt,
+      input.plannedMinutes,
+      input.completedMinutes,
+      input.mode,
+      input.breakFadeEnabled ? 1 : 0
+    );
+  return listFocusSessions().find((session) => session.id === id)!;
 };

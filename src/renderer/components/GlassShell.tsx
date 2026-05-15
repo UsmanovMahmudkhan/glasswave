@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import auroraBg from '../assets/aurora-room-bg.png';
-import type { Song } from '../../shared/types';
+import type { LibraryStats, Song } from '../../shared/types';
 import { MiniPlayerCard } from './MiniPlayerCard';
 import { ScreenId, Sidebar } from './Sidebar';
 
@@ -10,6 +10,7 @@ export const GlassShell = ({
   searchQuery,
   onSearchQuery,
   onSearchSubmit,
+  stats,
   children,
   song,
   playing,
@@ -26,6 +27,7 @@ export const GlassShell = ({
   searchQuery: string;
   onSearchQuery: (query: string) => void;
   onSearchSubmit: () => void;
+  stats: LibraryStats;
   children: ReactNode;
   song: Song | null;
   playing: boolean;
@@ -46,6 +48,7 @@ export const GlassShell = ({
         searchQuery={searchQuery}
         onSearchQuery={onSearchQuery}
         onSearchSubmit={onSearchSubmit}
+        stats={stats}
       />
       <section className="workspace">
         {children}

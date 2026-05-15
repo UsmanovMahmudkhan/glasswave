@@ -3,14 +3,29 @@ import type { AppSettings } from '../../shared/types';
 
 export const Settings = ({ onWindowMode }: { onWindowMode: (mode: 'full' | 'mini') => void }) => {
   const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    window.glasswave.settings.get().then(setSettings);
+    window.glasswave.settings.get().then(setSettings).catch((loadError: unknown) => {
+      setError(loadError instanceof Error ? loadError.message : 'Unable to load settings.');
+    });
   }, []);
 
-  const update = async (patch: Partial<AppSettings>) => {
-    const next = await window.glasswave.settings.update(patch);
-    setSettings(next);
+  const update = async (key: string, patch: Partial<AppSettings>) => {
+    setBusyKey(key);
+    setError('');
+    setMessage('');
+    try {
+      const next = await window.glasswave.settings.update(patch);
+      setSettings(next);
+      setMessage('Settings saved locally.');
+    } catch (updateError) {
+      setError(updateError instanceof Error ? updateError.message : 'Unable to save settings.');
+    } finally {
+      setBusyKey(null);
+    }
   };
 
   return (
@@ -33,32 +48,47 @@ export const Settings = ({ onWindowMode }: { onWindowMode: (mode: 'full' | 'mini
       <button
         className="settings-card action"
         type="button"
-        onClick={() => update({ reducedMotion: !settings?.reducedMotion })}
+        onClick={() => void update('motion', { reducedMotion: !settings?.reducedMotion })}
+        disabled={!settings || busyKey !== null}
       >
         <strong>Reduced motion</strong>
-        <span>{settings?.reducedMotion ? 'Enabled' : 'Disabled'}</span>
+        <span>{busyKey === 'motion' ? 'Saving...' : settings?.reducedMotion ? 'Enabled' : 'Disabled'}</span>
       </button>
       <button
         className="settings-card action"
         type="button"
         onClick={async () => {
           const next = !settings?.alwaysOnTopMiniPlayer;
-          await window.glasswave.window.setAlwaysOnTop(next);
-          await update({ alwaysOnTopMiniPlayer: next });
+          setBusyKey('top');
+          setError('');
+          setMessage('');
+          try {
+            await window.glasswave.window.setAlwaysOnTop(next);
+            const updated = await window.glasswave.settings.update({ alwaysOnTopMiniPlayer: next });
+            setSettings(updated);
+            setMessage('Window preference saved locally.');
+          } catch (updateError) {
+            setError(updateError instanceof Error ? updateError.message : 'Unable to update window preference.');
+          } finally {
+            setBusyKey(null);
+          }
         }}
+        disabled={!settings || busyKey !== null}
       >
         <strong>Mini-player always on top</strong>
-        <span>{settings?.alwaysOnTopMiniPlayer ? 'Enabled' : 'Disabled'}</span>
+        <span>{busyKey === 'top' ? 'Saving...' : settings?.alwaysOnTopMiniPlayer ? 'Enabled' : 'Disabled'}</span>
       </button>
-      <button className="settings-card action" type="button" onClick={() => onWindowMode('mini')}>
+      <button className="settings-card action" type="button" onClick={() => onWindowMode('mini')} disabled={busyKey !== null}>
         <strong>Switch to mini-player</strong>
         <span>Compact floating window</span>
       </button>
-      <button className="settings-card action" type="button" onClick={() => onWindowMode('full')}>
+      <button className="settings-card action" type="button" onClick={() => onWindowMode('full')} disabled={busyKey !== null}>
         <strong>Return to full room</strong>
         <span>Restore dashboard window</span>
       </button>
     </section>
+    {message ? <p className="status-copy">{message}</p> : null}
+    {error ? <p className="status-copy error-copy">{error}</p> : null}
   </main>
   );
 };

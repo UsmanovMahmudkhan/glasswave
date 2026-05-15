@@ -1,4 +1,4 @@
-import type { MoodId, Song, ThemeSettings } from '../../shared/types';
+import type { LibraryStats, MoodId, Song, ThemeSettings } from '../../shared/types';
 import { AudioEngine } from '../engine/AudioEngine';
 import { LyricsCard } from '../components/LyricsCard';
 import { MoodRoomPanel } from '../components/MoodRoomPanel';
@@ -9,6 +9,7 @@ import { RoomHeader } from '../components/RoomHeader';
 export const Home = ({
   song,
   songs,
+  stats,
   theme,
   activeMoodId,
   playing,
@@ -27,10 +28,12 @@ export const Home = ({
   onRepeat,
   shuffle,
   repeat,
-  onMood
+  onMood,
+  onEditLyrics
 }: {
   song: Song | null;
   songs: Song[];
+  stats: LibraryStats;
   theme: ThemeSettings | null;
   activeMoodId: MoodId;
   playing: boolean;
@@ -50,10 +53,11 @@ export const Home = ({
   shuffle: boolean;
   repeat: boolean;
   onMood: (mood: MoodId) => void;
+  onEditLyrics: () => void;
 }) => (
   <main className="home-dashboard">
     <section className="room-panel glass-panel">
-      <RoomHeader />
+      <RoomHeader stats={stats} />
       <OrbitalNowPlaying
         song={song}
         theme={theme}
@@ -70,6 +74,7 @@ export const Home = ({
         onRepeat={onRepeat}
         shuffle={shuffle}
         repeat={repeat}
+        onEditLyrics={onEditLyrics}
       />
       <LyricsCard song={song} time={time} />
     </section>

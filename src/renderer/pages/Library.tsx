@@ -1,19 +1,25 @@
 import { Music2, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { Song } from '../../shared/types';
+import type { LibraryStats, Song } from '../../shared/types';
 
 export const Library = ({
   songs,
+  stats,
+  isLoading,
   isScanning,
   scanMessage,
+  error,
   onScan,
   onPlay,
   query,
   onQueryChange
 }: {
   songs: Song[];
+  stats: LibraryStats;
+  isLoading: boolean;
   isScanning: boolean;
   scanMessage: string;
+  error: string;
   onScan: () => void;
   onPlay: (song: Song) => void;
   query?: string;
@@ -35,7 +41,7 @@ export const Library = ({
       <div className="page-head">
         <div>
           <h2>Library</h2>
-          <p>{songs.length} local tracks indexed on this device</p>
+          <p>{stats.songCount} local tracks indexed from {stats.folderCount} folders</p>
         </div>
         <button className="primary-button" type="button" onClick={onScan} disabled={isScanning}>
           {isScanning ? 'Scanning...' : 'Scan folder'}
@@ -45,11 +51,13 @@ export const Library = ({
         <Search size={18} />
         <input
           value={activeQuery}
-          placeholder="Search local songs, artists, albums"
+          aria-label="Search local songs, artists, albums"
           onChange={(event) => setActiveQuery(event.currentTarget.value)}
         />
       </label>
+      {isLoading ? <p className="status-copy">Loading local library...</p> : null}
       {scanMessage ? <p className="status-copy">{scanMessage}</p> : null}
+      {error ? <p className="status-copy error-copy">{error}</p> : null}
       <div className="library-table-wrap">
         {filteredSongs.length ? (
           <table className="library-table">

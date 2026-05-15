@@ -131,4 +131,4 @@ Risky: pretending to transform audio style, scraping lyrics, reusing GPL/AGPL pl
 
 MVP should stay focused on local library, playback, visualizer identity, moods, lyrics, theme editor, and privacy. Delay auto-update, AI tagging, folder watcher, waveform analysis, cloud sync, and complex DSP.
 
-Portfolio success comes from polish: secure architecture, real local scanning, analyser-driven visualizers, a tasteful theme editor, clean packaging scripts, and honest limitations. The project fails if playback is flaky, the UI feels like a static mock, metadata scanning blocks the app, or Electron security is treated casually.
+Portfolio success comes from polish: secure architecture, real local scanning, analyser-driven visualizers, a tasteful theme editor, clean packaging scripts, and honest limitations. The project fails if playback is flaky, the UI feels like a static prototype, metadata scanning blocks the app, or Electron security is treated casually.

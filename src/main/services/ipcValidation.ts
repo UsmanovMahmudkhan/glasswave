@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const songIdPayload = z.object({ songId: z.string().min(1).max(128) });
 export const themeIdPayload = z.object({ themeId: z.string().min(1).max(128) });
+export const playlistIdPayload = z.object({ playlistId: z.string().min(1).max(128) });
 export const folderPayload = z.object({ folderPath: z.string().min(1).max(4096) });
 export const miniPlayerPayload = z.object({ mode: z.enum(['full', 'mini']) });
 export const alwaysOnTopPayload = z.object({ enabled: z.boolean() });
@@ -18,6 +19,19 @@ export const libraryFiltersPayload = z
   })
   .default({});
 
+export const settingsUpdatePayload = z
+  .object({
+    libraryFolders: z.array(z.string().min(1).max(4096)).max(200).optional(),
+    alwaysOnTopMiniPlayer: z.boolean().optional(),
+    reducedMotion: z.boolean().optional(),
+    privacyStatementAccepted: z.boolean().optional(),
+    activeThemeId: z.string().min(1).max(128).optional(),
+    activeMoodId: z
+      .enum(['chill', 'focus', 'night', 'energy', 'retro', 'deep-work', 'rain-room', 'space-room'])
+      .optional()
+  })
+  .strict();
+
 export const saveLyricsPayload = z.object({
   songId: z.string().min(1).max(128),
   rawText: z.string().max(150_000),
@@ -26,9 +40,18 @@ export const saveLyricsPayload = z.object({
 
 export const savePlaylistPayload = z.object({
   id: z.string().min(1).max(128).optional(),
-  name: z.string().min(1).max(120),
-  description: z.string().max(500).optional(),
+  name: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(500).optional(),
   songIds: z.array(z.string().min(1).max(128)).max(2000)
+});
+
+export const saveFocusSessionPayload = z.object({
+  startedAt: z.string().datetime(),
+  endedAt: z.string().datetime(),
+  plannedMinutes: z.number().int().min(1).max(12 * 60),
+  completedMinutes: z.number().int().min(0).max(12 * 60),
+  mode: z.enum(['pomodoro', 'deep-work']),
+  breakFadeEnabled: z.boolean()
 });
 
 export const saveThemePayload = z.object({

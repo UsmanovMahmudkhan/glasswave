@@ -28,6 +28,8 @@ export interface Song {
   artist: string;
   album: string;
   duration: number;
+  fileSize: number;
+  fileFormat: string;
   filePath: string;
   folderPath: string;
   coverDataUrl?: string;
@@ -48,6 +50,10 @@ export interface Playlist {
   songCount: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PlaylistDetails extends Playlist {
+  songs: Song[];
 }
 
 export interface ThemeSettings {
@@ -134,6 +140,14 @@ export interface ScanResult {
   failed: Array<{ filePath: string; reason: string }>;
 }
 
+export interface LibraryStats {
+  songCount: number;
+  favoriteCount: number;
+  folderCount: number;
+  totalBytes: number;
+  totalDuration: number;
+}
+
 export interface LibraryFilters {
   query?: string;
   artist?: string;
@@ -170,6 +184,15 @@ export interface SavePlaylistInput {
   songIds: SongId[];
 }
 
+export interface SaveFocusSessionInput {
+  startedAt: string;
+  endedAt: string;
+  plannedMinutes: number;
+  completedMinutes: number;
+  mode: FocusSession['mode'];
+  breakFadeEnabled: boolean;
+}
+
 export type MiniPlayerMode = 'full' | 'mini';
 
 export interface GlassWaveApi {
@@ -177,6 +200,7 @@ export interface GlassWaveApi {
     chooseAndScanFolder: () => Promise<ScanResult | null>;
     scanFolder: (folderPath: string) => Promise<ScanResult>;
     listSongs: (filters?: LibraryFilters) => Promise<Song[]>;
+    getStats: () => Promise<LibraryStats>;
     getSong: (songId: SongId) => Promise<Song | null>;
     toggleFavorite: (songId: SongId) => Promise<boolean>;
     markPlayed: (songId: SongId) => Promise<void>;
@@ -186,7 +210,9 @@ export interface GlassWaveApi {
   };
   playlists: {
     list: () => Promise<Playlist[]>;
+    get: (playlistId: string) => Promise<PlaylistDetails | null>;
     save: (playlist: SavePlaylistInput) => Promise<Playlist>;
+    remove: (playlistId: string) => Promise<void>;
   };
   themes: {
     list: () => Promise<ThemeSettings[]>;
@@ -201,6 +227,10 @@ export interface GlassWaveApi {
   settings: {
     get: () => Promise<AppSettings>;
     update: (settings: Partial<AppSettings>) => Promise<AppSettings>;
+  };
+  focus: {
+    list: () => Promise<FocusSession[]>;
+    save: (session: SaveFocusSessionInput) => Promise<FocusSession>;
   };
   window: {
     setMiniPlayer: (mode: MiniPlayerMode) => Promise<void>;

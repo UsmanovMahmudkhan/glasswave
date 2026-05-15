@@ -8,11 +8,15 @@
   "main": "out/main/main.js",
   "scripts": {
     "dev": "electron-vite dev",
+    "desktop:dev": "electron-vite dev",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && electron-vite build",
-    "dist": "npm run build && electron-builder",
-    "dist:mac": "npm run build && electron-builder --mac dmg",
-    "dist:win": "npm run build && electron-builder --win nsis",
+    "desktop:build": "npm run build && electron-builder",
+    "desktop:build:mac": "npm run build && electron-builder --mac dmg zip",
+    "desktop:build:win": "npm run build && electron-builder --win nsis portable --x64",
+    "dist": "npm run desktop:build",
+    "dist:mac": "npm run desktop:build:mac",
+    "dist:win": "npm run desktop:build:win",
     "format": "prettier --write .",
     "postinstall": "electron-builder install-app-deps"
   },
@@ -59,14 +63,18 @@
       "node_modules/better-sqlite3/**/*"
     ],
     "mac": {
+      "icon": "resources/icon.icns",
       "target": [
-        "dmg"
+        "dmg",
+        "zip"
       ],
       "category": "public.app-category.music"
     },
     "win": {
+      "icon": "resources/icon.ico",
       "target": [
-        "nsis"
+        "nsis",
+        "portable"
       ]
     },
     "nsis": {

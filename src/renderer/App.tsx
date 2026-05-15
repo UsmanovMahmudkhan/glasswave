@@ -21,9 +21,9 @@ export const App = () => {
   const [shuffle, setShuffle] = useState(false);
   const [repeat, setRepeat] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
-  const { songs, selectedSong, isScanning, scanMessage, loadSongs, chooseAndScan, selectSong, toggleFavorite } =
+  const { songs, stats, selectedSong, isScanning, isLoading, scanMessage, error, loadSongs, chooseAndScan, selectSong, toggleFavorite } =
     useLibraryStore();
-  const { activeTheme, activeMoodId, load, setMood, applyLiveTheme, saveTheme } = useThemeStore();
+  const { activeTheme, activeMoodId, settings, load, setMood, applyLiveTheme, saveTheme } = useThemeStore();
   const player = usePlayer(activeMoodId);
 
   useEffect(() => {
@@ -72,7 +72,8 @@ export const App = () => {
     root.style.setProperty('--shadow-strength', String(displayTheme.shadowIntensity));
     root.style.setProperty('--corner-radius', `${displayTheme.cornerRadius}px`);
     root.style.setProperty('--ui-font-size', `${displayTheme.fontSize}px`);
-  }, [displayTheme]);
+    root.dataset.reducedMotion = settings?.reducedMotion ? 'true' : 'false';
+  }, [displayTheme, settings?.reducedMotion]);
 
   const playSong = async (song = selectedSong) => {
     if (!song) return;
@@ -134,6 +135,7 @@ export const App = () => {
       searchQuery={globalSearch}
       onSearchQuery={setGlobalSearch}
       onSearchSubmit={() => setScreen('library')}
+      stats={stats}
       song={selectedSong}
       playing={player.isPlaying}
       time={player.time}
@@ -150,13 +152,14 @@ export const App = () => {
           initial={{ opacity: 0, scale: 0.985 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.99 }}
-          transition={{ duration: 0.22 }}
+          transition={{ duration: settings?.reducedMotion ? 0.01 : 0.22 }}
           className="h-full"
         >
           {screen === 'home' && (
             <Home
               song={selectedSong}
               songs={songs}
+              stats={stats}
               theme={displayTheme}
               activeMoodId={activeMoodId}
               playing={player.isPlaying}
@@ -168,7 +171,9 @@ export const App = () => {
               onPlayPause={togglePlay}
               onSeek={player.seek}
               onVolume={player.setVolume}
-              onFavorite={() => selectedSong && toggleFavorite(selectedSong.id)}
+              onFavorite={() => {
+                if (selectedSong) void toggleFavorite(selectedSong.id);
+              }}
               onNext={() => void playAtOffset(1)}
               onPrevious={() => void playAtOffset(-1)}
               onShuffle={() => setShuffle((value) => !value)}
@@ -176,13 +181,17 @@ export const App = () => {
               shuffle={shuffle}
               repeat={repeat}
               onMood={updateMood}
+              onEditLyrics={() => setScreen('lyrics')}
             />
           )}
           {screen === 'library' && (
             <Library
               songs={songs}
+              stats={stats}
+              isLoading={isLoading}
               isScanning={isScanning}
               scanMessage={scanMessage}
+              error={error}
               onScan={chooseAndScan}
               onPlay={playSong}
               query={globalSearch}

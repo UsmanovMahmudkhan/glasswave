@@ -28,6 +28,7 @@ export const OrbitalNowPlaying = ({
   onPrevious,
   onShuffle,
   onRepeat,
+  onEditLyrics,
   shuffle,
   repeat
 }: {
@@ -44,14 +45,15 @@ export const OrbitalNowPlaying = ({
   onPrevious: () => void;
   onShuffle: () => void;
   onRepeat: () => void;
+  onEditLyrics: () => void;
   shuffle: boolean;
   repeat: boolean;
 }) => {
   const cover = song?.coverDataUrl ?? fallbackAlbum;
   const playable = Boolean(song);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [syncOpen, setSyncOpen] = useState(false);
-  const [syncMode, setSyncMode] = useState('Wavesync');
+  const [showInfo, setShowInfo] = useState(false);
+  const formatLabel = song?.fileFormat || (song?.filePath.split('.').pop() ?? '').toUpperCase() || 'LOCAL';
 
   return (
     <section className="orbital-stage" aria-label="Now playing">
@@ -82,42 +84,57 @@ export const OrbitalNowPlaying = ({
           <GlassIconButton
             title="More"
             onClick={() => {
-              setSyncOpen(false);
               setMoreOpen((value) => !value);
             }}
+            disabled={!playable}
           >
             <MoreHorizontal size={20} />
           </GlassIconButton>
           {moreOpen ? (
             <div className="track-menu" role="menu">
-              <button type="button" onClick={() => setMoreOpen(false)}>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowInfo(true);
+                  setMoreOpen(false);
+                }}
+              >
                 Track info
               </button>
-              <button type="button" disabled={!playable} onClick={() => setMoreOpen(false)}>
-                Queue next
-              </button>
-              <button type="button" disabled={!playable} onClick={() => setMoreOpen(false)}>
-                Attach lyrics
+              <button
+                type="button"
+                onClick={() => {
+                  onEditLyrics();
+                  setMoreOpen(false);
+                }}
+              >
+                Edit lyrics
               </button>
             </div>
           ) : null}
         </div>
-        <h2>{song?.title ?? 'Across the Room'}</h2>
+        <h2>{song?.title ?? 'No track selected'}</h2>
         <p>
-          {song?.artist ?? 'ODESZA'} <span>•</span> {song?.album ?? 'A Moment Apart'} <b>FLAC</b>
+          {song ? (
+            <>
+              {song.artist} <span>•</span> {song.album} <b>{formatLabel}</b>
+            </>
+          ) : (
+            'Scan a folder and choose a local track.'
+          )}
         </p>
         <div className="progress-line">
-          <span>{format(time || 138)}</span>
+          <span>{format(playable ? time : 0)}</span>
           <input
             type="range"
             min={0}
-            max={duration || 283}
-            value={Math.min(time || 138, duration || 283)}
+            max={duration || 0}
+            value={Math.min(playable ? time : 0, duration || 0)}
             onChange={(event) => onSeek(Number(event.currentTarget.value))}
             disabled={!playable}
             aria-label="Track progress"
           />
-          <span>{format(duration || 283)}</span>
+          <span>{format(playable ? duration : 0)}</span>
         </div>
         <div className="transport-row">
           <GlassIconButton title="Shuffle" active={shuffle} onClick={onShuffle}>
@@ -142,32 +159,37 @@ export const OrbitalNowPlaying = ({
             <Repeat size={18} />
           </GlassIconButton>
         </div>
-        <button
-          type="button"
-          className="wavesync"
-          onClick={() => {
-            setMoreOpen(false);
-            setSyncOpen((value) => !value);
-          }}
-        >
+        <div className="wavesync" aria-live="polite">
           <Waves size={15} />
-          {syncMode}
-          <span>⌄</span>
-        </button>
-        {syncOpen ? (
-          <div className="wavesync-menu" role="menu">
-            {['Wavesync', 'Lyrics sync', 'Visualizer sync'].map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => {
-                  setSyncMode(mode);
-                  setSyncOpen(false);
-                }}
-              >
-                {mode}
-              </button>
-            ))}
+          {playable ? 'Visualizer follows live audio' : 'Visualizer ready'}
+        </div>
+        {showInfo && song ? (
+          <div className="track-info-panel" role="dialog" aria-label="Track information">
+            <button type="button" className="track-info-close" onClick={() => setShowInfo(false)}>
+              Close
+            </button>
+            <dl>
+              <div>
+                <dt>Title</dt>
+                <dd>{song.title}</dd>
+              </div>
+              <div>
+                <dt>Artist</dt>
+                <dd>{song.artist}</dd>
+              </div>
+              <div>
+                <dt>Album</dt>
+                <dd>{song.album}</dd>
+              </div>
+              <div>
+                <dt>Format</dt>
+                <dd>{formatLabel}</dd>
+              </div>
+              <div>
+                <dt>File</dt>
+                <dd>{song.filePath}</dd>
+              </div>
+            </dl>
           </div>
         ) : null}
       </div>

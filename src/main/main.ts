@@ -4,13 +4,18 @@ import { join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import {
   getLyrics,
+  getLibraryStats,
+  getPlaylist,
   getSettings,
   getSong,
+  listFocusSessions,
   listPlaylists,
   listSongs,
   listThemes,
   markPlayed,
+  removePlaylist,
   removeTheme,
+  saveFocusSession,
   saveLyrics,
   savePlaylist,
   saveTheme,
@@ -23,9 +28,12 @@ import {
   folderPayload,
   libraryFiltersPayload,
   miniPlayerPayload,
+  playlistIdPayload,
+  saveFocusSessionPayload,
   saveLyricsPayload,
   savePlaylistPayload,
   saveThemePayload,
+  settingsUpdatePayload,
   songIdPayload,
   themeIdPayload
 } from './services/ipcValidation';
@@ -43,8 +51,8 @@ const createWindow = (): void => {
   mainWindow = new BrowserWindow({
     width: 1360,
     height: 860,
-    minWidth: 1080,
-    minHeight: 720,
+    minWidth: 760,
+    minHeight: 560,
     title: 'GlassWave',
     backgroundColor: '#071417',
     vibrancy: process.platform === 'darwin' ? 'under-window' : undefined,
@@ -92,6 +100,7 @@ const registerIpc = (): void => {
   });
 
   ipcMain.handle('library:list-songs', (_event, payload) => listSongs(libraryFiltersPayload.parse(payload)));
+  ipcMain.handle('library:get-stats', () => getLibraryStats());
 
   ipcMain.handle('library:get-song', (_event, payload) => {
     const { songId } = songIdPayload.parse(payload);
@@ -115,7 +124,15 @@ const registerIpc = (): void => {
   });
 
   ipcMain.handle('playlists:list', () => listPlaylists());
+  ipcMain.handle('playlists:get', (_event, payload) => {
+    const { playlistId } = playlistIdPayload.parse(payload);
+    return getPlaylist(playlistId);
+  });
   ipcMain.handle('playlists:save', (_event, payload) => savePlaylist(savePlaylistPayload.parse(payload)));
+  ipcMain.handle('playlists:remove', (_event, payload) => {
+    const { playlistId } = playlistIdPayload.parse(payload);
+    removePlaylist(playlistId);
+  });
 
   ipcMain.handle('themes:list', () => listThemes());
   ipcMain.handle('themes:save', (_event, payload) => saveTheme(saveThemePayload.parse(payload)));
@@ -144,7 +161,10 @@ const registerIpc = (): void => {
   });
 
   ipcMain.handle('settings:get', () => getSettings());
-  ipcMain.handle('settings:update', (_event, payload) => updateSettings(payload));
+  ipcMain.handle('settings:update', (_event, payload) => updateSettings(settingsUpdatePayload.parse(payload)));
+
+  ipcMain.handle('focus:list', () => listFocusSessions());
+  ipcMain.handle('focus:save', (_event, payload) => saveFocusSession(saveFocusSessionPayload.parse(payload)));
 
   ipcMain.handle('window:set-mini-player', (_event, payload) => {
     const { mode } = miniPlayerPayload.parse(payload);
@@ -153,7 +173,7 @@ const registerIpc = (): void => {
       mainWindow.setMinimumSize(390, 210);
       mainWindow.setSize(430, 230, true);
     } else {
-      mainWindow.setMinimumSize(1080, 720);
+      mainWindow.setMinimumSize(760, 560);
       mainWindow.setSize(1360, 860, true);
     }
   });

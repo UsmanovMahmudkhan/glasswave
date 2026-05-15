@@ -554,6 +554,48 @@ button:disabled {
   transform: translateX(-50%);
 }
 
+.track-info-panel {
+  position: absolute;
+  z-index: 35;
+  right: -24px;
+  bottom: 0;
+  width: min(420px, 92vw);
+  border: 1px solid rgba(126, 220, 244, 0.28);
+  border-radius: 12px;
+  background: rgba(7, 28, 42, 0.96);
+  padding: 16px;
+  color: rgba(238, 253, 255, 0.9);
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(24px);
+}
+
+.track-info-panel dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.track-info-panel div {
+  min-width: 0;
+}
+
+.track-info-panel dt {
+  color: var(--text-faint);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+
+.track-info-panel dd {
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.track-info-close {
+  float: right;
+  color: var(--cyan);
+  font-size: 0.82rem;
+}
+
 .track-menu button,
 .wavesync-menu button {
   border-radius: 7px;
@@ -692,6 +734,12 @@ input[type='range'] {
   overflow: hidden;
   padding: 4px 22px 12px;
   mask-image: linear-gradient(180deg, transparent, black 8%, black 88%, transparent);
+}
+
+.lyrics-empty,
+.focus-history p {
+  color: var(--text-dim);
+  line-height: 1.55;
 }
 
 .reference-lyric {
@@ -1303,6 +1351,16 @@ input[type='range'] {
   background: rgba(114, 237, 255, 0.12);
 }
 
+.focus-history {
+  margin-top: 22px;
+  border-top: 1px solid rgba(126, 220, 244, 0.14);
+  padding-top: 16px;
+}
+
+.focus-history h3 {
+  margin: 0 0 10px;
+}
+
 .cover-tile {
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04)),
@@ -1315,6 +1373,10 @@ input[type='range'] {
 .primary-button,
 .secondary-button,
 .mood-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   border: 1px solid rgba(126, 220, 244, 0.2);
   border-radius: 999px;
   padding: 0.72rem 1rem;
@@ -1469,6 +1531,145 @@ input[type='range'] {
   }
 }
 
+@media (max-width: 980px) {
+  body {
+    overflow: auto;
+  }
+
+  .app-frame {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .sidebar-panel {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .sidebar-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .privacy-card,
+  .library-meter {
+    display: none;
+  }
+
+  .workspace {
+    min-height: 760px;
+  }
+
+  .workspace main:not(.home-dashboard),
+  .bottom-deck {
+    margin-right: 0;
+  }
+
+  .home-dashboard {
+    grid-template-rows: minmax(620px, auto) auto;
+  }
+
+  .orbital-stage {
+    inset: 88px 0 0;
+  }
+
+  .lyrics-card,
+  .mini-player-card {
+    position: relative;
+    inset: auto;
+    width: auto;
+  }
+
+  .lyrics-card {
+    display: none;
+  }
+
+  .bottom-deck,
+  .focus-page,
+  .mood-page-grid,
+  .settings-grid,
+  main.grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mini-player-card {
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 700px) {
+  .app-frame {
+    padding: 8px;
+  }
+
+  .brand-lockup {
+    padding-bottom: 10px;
+  }
+
+  .sidebar-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nav-item {
+    min-height: 42px;
+  }
+
+  .room-header,
+  .page-head,
+  .playlist-hero,
+  .playlist-composer,
+  .settings-card.action {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .window-cluster {
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .orbit-wrap {
+    width: min(76vw, 320px);
+  }
+
+  .track-center {
+    width: min(94%, 560px);
+  }
+
+  .track-action-pair {
+    position: static;
+    margin-bottom: 10px;
+  }
+
+  .progress-line {
+    width: 100%;
+  }
+
+  .transport-row {
+    gap: 12px;
+  }
+
+  .mood-tile-grid,
+  .playlist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .library-table {
+    min-width: 620px;
+  }
+
+  .playlist-row {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+
+  .playlist-row small,
+  .playlist-row time {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1476,4 +1677,11 @@ input[type='range'] {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
   }
+}
+
+[data-reduced-motion='true'] *,
+[data-reduced-motion='true'] *::before,
+[data-reduced-motion='true'] *::after {
+  animation-duration: 1ms !important;
+  transition-duration: 1ms !important;
 }

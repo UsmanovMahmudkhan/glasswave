@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ThemeSettings, VisualizerType } from '../../shared/types';
 import { visualizerLabels } from '../engine/AudioEngine';
 
@@ -10,10 +11,30 @@ export const ThemeEditor = ({
 }: {
   theme: ThemeSettings | null;
   onChange: (theme: ThemeSettings) => void;
-  onSave: (theme: ThemeSettings) => void;
+  onSave: (theme: ThemeSettings) => Promise<void>;
 }) => {
+  const [isSaving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
   if (!theme) return null;
   const update = <K extends keyof ThemeSettings>(key: K, value: ThemeSettings[K]) => onChange({ ...theme, [key]: value });
+  const save = async () => {
+    setMessage('');
+    setError('');
+    if (!theme.name.trim()) {
+      setError('Theme name is required.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await onSave({ ...theme, name: theme.name.trim() });
+      setMessage('Theme saved locally and applied.');
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : 'Unable to save theme.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <main className="grid h-full grid-cols-[0.9fr_1.2fr] gap-5">
@@ -38,7 +59,9 @@ export const ThemeEditor = ({
             {visualizerTypes.map((type) => <option key={type} value={type}>{visualizerLabels[type]}</option>)}
           </select>
         </label>
-        <button className="primary-button" type="button" onClick={() => onSave(theme)}>Save theme</button>
+        <button className="primary-button" type="button" onClick={save} disabled={isSaving}>{isSaving ? 'Saving...' : 'Save theme'}</button>
+        {message ? <p className="status-copy">{message}</p> : null}
+        {error ? <p className="status-copy error-copy">{error}</p> : null}
       </section>
       <section className="glass-panel preview-room p-8">
         <div className="glass-panel max-w-xl p-6">

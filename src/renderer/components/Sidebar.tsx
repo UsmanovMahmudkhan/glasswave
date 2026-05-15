@@ -13,6 +13,7 @@ import {
   Waves
 } from 'lucide-react';
 import { clsx } from 'clsx';
+import type { LibraryStats } from '../../shared/types';
 
 const items = [
   { id: 'home', label: 'Home', icon: Home },
@@ -27,19 +28,30 @@ const items = [
 
 export type ScreenId = (typeof items)[number]['id'];
 
+const formatBytes = (bytes: number): string => {
+  if (!bytes) return '0 MB';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  return `${(bytes / 1024 ** index).toFixed(index < 2 ? 0 : 1)} ${units[index]}`;
+};
+
 export const Sidebar = ({
   active,
   onChange,
   searchQuery,
   onSearchQuery,
-  onSearchSubmit
+  onSearchSubmit,
+  stats
 }: {
   active: ScreenId;
   onChange: (screen: ScreenId) => void;
   searchQuery: string;
   onSearchQuery: (query: string) => void;
   onSearchSubmit: () => void;
-}) => (
+  stats: LibraryStats;
+}) => {
+  const meterWidth = stats.songCount ? Math.min(100, Math.round((stats.favoriteCount / stats.songCount) * 100)) : 0;
+  return (
   <aside className="sidebar-panel">
     <div className="brand-lockup">
       <Waves size={34} />
@@ -50,7 +62,7 @@ export const Sidebar = ({
       <Search size={18} />
       <input
         value={searchQuery}
-        placeholder="Search local music..."
+        aria-label="Search local music"
         onChange={(event) => onSearchQuery(event.currentTarget.value)}
         onFocus={() => onChange('library')}
         onKeyDown={(event) => {
@@ -93,11 +105,15 @@ export const Sidebar = ({
         <Library size={18} />
         <span>Music Library</span>
       </div>
-      <p>842 songs • 63.2 GB</p>
+      <p>
+        {stats.songCount} {stats.songCount === 1 ? 'song' : 'songs'} • {formatBytes(stats.totalBytes)}
+      </p>
+      <p>{stats.favoriteCount} favorites across {stats.folderCount} folders</p>
       <div className="meter">
-        <span />
+        <span style={{ width: `${meterWidth}%` }} />
       </div>
       <SlidersHorizontal size={16} className="absolute bottom-5 right-5 text-white/46" />
     </section>
   </aside>
-);
+  );
+};
